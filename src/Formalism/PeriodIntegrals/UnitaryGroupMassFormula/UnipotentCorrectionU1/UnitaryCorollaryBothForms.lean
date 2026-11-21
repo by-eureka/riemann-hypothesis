@@ -646,7 +646,7 @@ theorem faa (n : ℕ) (cost : B.Mat k r → ℕ) (ψ : B.Mat k r → ℂ) (hψ :
             have e1 := hv w₁ hG1 hl1
             have e2 := H (w₂ ++ [x]) hG2 (by simp) g hg hgK
             rw [Dw_snoc] at e2
-            rw [Dw_clm w₂ L (sm_Dx x hψ)]
+            rw [CCA.Dw_clm w₂ L (sm_Dx x hψ)]
             have hcs : cw cost w₁ + cw cost (w₂ ++ [x]) = cw cost (w' ++ [x]) :=
               cw_perm cost (by rw [← List.append_assoc]; exact hp.append_right [x])
             calc _ ≤ (Kv * gN g ^ cw cost w₁) * (C₀ * gN g ^ cw cost (w₂ ++ [x])) :=
