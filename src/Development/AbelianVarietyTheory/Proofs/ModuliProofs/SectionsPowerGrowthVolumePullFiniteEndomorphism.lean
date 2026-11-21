@@ -474,7 +474,7 @@ theorem tr_pull (N : LB Y) (ψ : X ⟶ Y) (hψ) (J J' : PUnit → N.ι) (h) (h')
 
 theorem tr_pw (N : LB X) (d : ℕ) (i j : N.ι) (h) (h') :
     tr (pw N d) i j h h' = tr N i j h h' ^ d := by
-  unfold tr pw
+  unfold tr GlobalTheory.AbLaw.pw
   dsimp only
   rw [zpow_natCast, Units.val_pow_eq_pow_val, map_pow]
 
