@@ -968,8 +968,8 @@ theorem exists_affine (R K : Type) [CommRing R] [IsDomain R] [IsDiscreteValuatio
           ∀ x, ψ (1 ⊗ₜ x) = algebraMap V L (b x) := by
   obtain ⟨H, -, m, s, hc, hs⟩ := hf
   choose haff r hr hsurj using hs
-  letI : ∀ i, Algebra K Γ(X, nonzeroLocus (s i)) := fun i => (cst f _).toAlgebra
-  letI : ∀ i, Algebra R Γ(X, nonzeroLocus (s i)) := fun i => ((cst f _).comp (algebraMap R K)).toAlgebra
+  letI : ∀ i, Algebra K Γ(X, nonzeroLocus (s i)) := fun i => (GlobalTheory.AbLaw.cst f _).toAlgebra
+  letI : ∀ i, Algebra R Γ(X, nonzeroLocus (s i)) := fun i => ((GlobalTheory.AbLaw.cst f _).comp (algebraMap R K)).toAlgebra
   haveI : ∀ i, IsScalarTower R K Γ(X, nonzeroLocus (s i)) := fun i => IsScalarTower.of_algebraMap_eq fun _ => rfl
   let e : ∀ i, TensorProduct R K (Algebra.adjoin R (Set.range (r i))) ≃ₐ[K] Γ(X, nonzeroLocus (s i)) := fun i =>
     AlgEquiv.ofBijective (gen R K _) ⟨gen_injective R K _, gen_surjective R K _ (hsurj i)⟩
