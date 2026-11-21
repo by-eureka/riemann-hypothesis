@@ -612,7 +612,7 @@ theorem gs_comp {X Y Z : Scheme.{0}} (r : Z ⟶ Y) (g : Y ⟶ X) (z : Z) (U : X.
 
 theorem crd_pull {X Y : Scheme.{0}} (φ : X ⟶ Y) (H : LB Y) {J : Type} (s : J → H.Sec) {R : Type} [CommRing R]
     (y : Sp R ⟶ X) (v : J → R) (h : Crd H s (y ≫ φ) v) :
-    Crd (H.pull φ) (fun j => secPull H φ (s j)) y v := by
+    Crd (H.pull φ) (fun j => FieldDescentGen.secPull H φ (s j)) y v := by
   obtain ⟨l, c, hl, hv⟩ := h
   have hl' : ⊤ ≤ y ⁻¹ᵁ (H.pull φ).U (fun _ => l) := fun z hz => mem_pull.2 (hl hz)
   refine ⟨fun _ => l, c, hl', fun j => ?_⟩
@@ -646,9 +646,9 @@ theorem lbIso_pull : Out.Laws → ∀ (K : Type) [Field K] [IsAlgClosed K] (P P'
   have hc : (Out.mulA P.A m).left ≫ φ.left = φ.left ≫ (Out.mulA P'.A m).left := by
     rw [← Over.comp_left, mulA_comp, Over.comp_left]
   have hw := CrdIso.exists_chart_unit (H := lbPow P.L N) (H' := (lbPow P'.L N).pull φ.left) (s := s)
-    (s' := fun j => secPull _ φ.left (s' j)) hs (fun F _ y v hv => crd_pull _ _ _ _ _ (hcrd F y v hv))
+    (s' := fun j => FieldDescentGen.secPull _ φ.left (s' j)) hs (fun F _ y v hv => crd_pull _ _ _ _ _ (hcrd F y v hv))
   have key : LBIso (lbPow P.L 1) ((lbPow P'.L 1).pull φ.left) := by
-    refine GlobalTheory.T.lbIso_of_associated_germs_flat _ _ (Out.mulA P.A m).left _ _ θ (secPull _ φ.left θ') h1 (pull_isLB h1' _) hθ fun y => ?_
+    refine GlobalTheory.T.lbIso_of_associated_germs_flat _ _ (Out.mulA P.A m).left _ _ θ (FieldDescentGen.secPull _ φ.left θ') h1 (pull_isLB h1' _) hθ fun y => ?_
     obtain ⟨k, hk⟩ := exists_chart hN y
     obtain ⟨k', hk'⟩ := exists_chart hN' (φ.left y)
     obtain ⟨l, hl⟩ := exists_chart h1 ((Out.mulA P.A m).left y)
@@ -658,11 +658,11 @@ theorem lbIso_pull : Out.Laws → ∀ (K : Type) [Field K] [IsAlgClosed K] (P P'
     have hlp : (Out.mulA P.A m).left y ∈ ((lbPow P'.L 1).pull φ.left).U (fun _ => l') := mem_pull.2 hl'
     have hkp : y ∈ ((lbPow P'.L N).pull φ.left).U (fun _ => k') := mem_pull.2 hk'
     refine ⟨l, fun _ => l', hl, hlp, ?_⟩
-    have e1 : gs (Out.mulA P.A m).left y _ ((secPull _ φ.left θ').f (fun _ => l')) =
+    have e1 : gs (Out.mulA P.A m).left y _ ((FieldDescentGen.secPull _ φ.left θ').f (fun _ => l')) =
         (φ.left.stalkMap y).hom (gs (Out.mulA P'.A m).left (φ.left y) _ (θ'.f l')) := by
       rw [← gs_comp _ _ _ _ hl'', ← hc]
       exact gs_appLE _ _ _ _ _ _ hlp _
-    have e2 : gs (𝟙 P.A.left) y _ ((secPull _ φ.left (s' a)).f (fun _ => k')) =
+    have e2 : gs (𝟙 P.A.left) y _ ((FieldDescentGen.secPull _ φ.left (s' a)).f (fun _ => k')) =
         (φ.left.stalkMap y).hom (gs (𝟙 P'.A.left) (φ.left y) _ ((s' a).f k')) := by
       rw [← gs_stalkMap _ _ _ hk']
       exact (gs_appLE _ _ _ _ _ _ hkp _).trans (by rw [Category.id_comp])
