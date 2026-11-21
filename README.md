@@ -6,10 +6,7 @@ A [Comparator](https://github.com/leanprover/comparator) setup and community bui
 claims a proof of the Riemann Hypothesis, and of GRH for Dirichlet L-functions, announced on
 2026-11-20 at <https://alpo.ge/remark.pdf>.
 
-This revision simplifies the submitted Lean source. The project modules reachable from `Main`
-fall from 175,187 to 78,342. All five theorem declarations and their proof bodies in `Main.lean`
-match the original submission. A clean build of the reduced `Main`, its five axiom checks and
-Comparator verification are pending. [Changes, measurements and targeted checks](verification/simplification/README.md)
+This fork combines the source reductions from [upstream PR #44](https://github.com/leanprover-community/riemann-hypothesis/pull/44) with the Eureka proof refactors in [upstream draft #54](https://github.com/leanprover-community/riemann-hypothesis/pull/54). The draft preserves the public zeta and Dirichlet theorem statements and simplifies the opposite-algebra tensor map. Eureka used DeepSeek Flash and Leanbeam. The full combined build and independent verification are pending. [Source reductions and targeted checks](verification/simplification/README.md)
 
 The repository includes these verification and build tools.
 
