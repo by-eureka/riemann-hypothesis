@@ -335,7 +335,7 @@ theorem lbIso_pullPull {P X Y : Scheme.{0}} {M : LB P} (hM : M.IsLB) (b : X ⟶ 
 
 theorem lbIso_pullAlong {X Y : Scheme.{0}} {P Q : LB X} (H : LBIso P Q) (h : Y ⟶ X) :
     LBIso (P.pull h) (Q.pull h) :=
-  LBIso.chartPull (chartPullPull P h h rfl) (chartPullPull Q h h rfl) H
+  LBIso.chartPull (Geo.Tor.chartPullPull P h h rfl) (Geo.Tor.chartPullPull Q h h rfl) H
 
 theorem Pt.f_eq {S : Scheme.{0}} {A B : Over S} [GrpObj A] [GrpObj B] {L : LB A.left} {M : LB B.left}
     {Z : Scheme.{0}} {x x' : Pt A B L M Z} (h : x = x') (e : x.t = x'.t) :
