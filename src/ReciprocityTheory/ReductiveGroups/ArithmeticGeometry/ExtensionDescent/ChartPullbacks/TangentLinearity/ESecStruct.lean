@@ -998,8 +998,9 @@ theorem rho_e (hGF : GlobalFnsSt) (hu : u.IsGen)
       fun x hx => ⟨LBVal.wchart_pull_le _ _ ε _ hx.1, LBVal.wchart_pull_le _ _ ε _ hx.2⟩
     have P2 := (congrArg (fun w => (ε.appLE _ (Us s) hU).hom (Units.val w)) P).trans
       (map_mul (ε.appLE _ (Us s) hU).hom _ _)
-    have P' := (appLE_res ε _ hU _).symm.trans (P2.trans
-      (congrArg₂ (· * ·) (appLE_res ε _ hU ρ) (appLE_res ε _ hU _)))
+    have P' := (ZeroLinearity.appLE_res ε _ hU _).symm.trans (P2.trans
+      (congrArg₂ (· * ·) (ZeroLinearity.appLE_res ε _ hU ρ)
+        (ZeroLinearity.appLE_res ε _ hU _)))
 
     have hB : Us s ≤ ε ⁻¹ᵁ LB.wchart D.toPre.P.L (φB U ιG e a χ) (jB s) :=
       fun x hx => LBVal.wchart_pull_le _ _ ε _ hx.1
