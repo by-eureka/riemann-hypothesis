@@ -30,6 +30,7 @@ jobs:
           "$py" -m pip install coverage==7.13.4 -r scripts/ci-publisher-requirements.txt
           "$py" -m coverage run --branch --source=scripts -m unittest discover -s scripts/cache-bootstrap
           "$py" -m coverage run --append --branch --source=scripts -m unittest discover -s scripts -p test_ci_runner.py
+          "$py" -m coverage report --include='*/cache-settings.py' --fail-under=100
           "$py" -m coverage report --omit='*/test_*.py'
           "$py" -m coverage json --omit='*/test_*.py' -o "$RUNNER_TEMP/cache-helper-coverage.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
