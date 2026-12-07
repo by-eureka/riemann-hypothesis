@@ -40,7 +40,7 @@ def check_project(root):
         raise ValueError("source tree, toolchain, or configuration differs from the pinned cache")
     subprocess.run(["git", "diff", "--quiet", "HEAD", "--", "src", "lean-toolchain", "lake-manifest.json"],
                    cwd=root, check=True)
-    if subprocess.check_output(["git", "ls-files", "--others", "--exclude-standard", "--", "src"], cwd=root):
+    if subprocess.check_output(["git", "ls-files", "--others", "--", "src"], cwd=root):
         raise ValueError("untracked source files differ from the pinned cache")
 
 

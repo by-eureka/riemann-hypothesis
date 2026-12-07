@@ -66,6 +66,8 @@ The full anonymous cold native download passed with all **175,187 archives / 4,9
 
 The bulk restore checks the pinned source/configuration and every completed archive's SHA256, then calls stock `leantar` once with 24 workers. Actual HTTPS-manifest download, archive checks and restoration passed in 91 seconds; the subsequent full stock no-build/rehash check passed in 44 seconds. Its small fixture is `python3 scripts/cache-bootstrap/test_restore.py`.
 
+Keep scratch Lean files outside `src` when restoring the pinned cache. Lake can read files in `src` regardless of Git ignore rules.
+
 For independent verification or fetching Mathlib alone, use `lake exe mathlib/cache get`, which bypasses this project's combined entry point.
 
 ## Publish a completed cache
