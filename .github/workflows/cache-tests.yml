@@ -4,7 +4,6 @@ on:
   pull_request:
     paths: ['scripts/**', 'lean-toolchain', '.github/workflows/cache-tests.yml']
   push:
-    branches: [dev, main]
     paths: ['scripts/**', 'lean-toolchain', '.github/workflows/cache-tests.yml']
   workflow_dispatch:
 
@@ -16,8 +15,6 @@ jobs:
     name: Cache and runner helper tests
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    env:
-      COVERAGE_FILE: ${{ runner.temp }}/cache-helper.coverage
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -25,6 +22,7 @@ jobs:
           sparse-checkout: scripts
       - name: Run the Python helper suites with branch coverage
         run: |
+          export COVERAGE_FILE="$RUNNER_TEMP/cache-helper.coverage"
           python3 -m venv "$RUNNER_TEMP/cache-test-env"
           py="$RUNNER_TEMP/cache-test-env/bin/python"
           "$py" -m pip install coverage==7.13.4 -r scripts/ci-publisher-requirements.txt
