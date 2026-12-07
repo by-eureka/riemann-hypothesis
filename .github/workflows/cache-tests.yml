@@ -65,3 +65,5 @@ jobs:
           python3 scripts/cache-bootstrap/test_bootstrap.py
           python3 scripts/cache-bootstrap/test_restore.py
           python3 scripts/cache-bootstrap/test_ci_build.py
+          python3 scripts/cache-bootstrap/test_completed_build.py
+          python3 scripts/cache-bootstrap/test_ci_cache_get.py

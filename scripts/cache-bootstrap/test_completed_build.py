@@ -80,9 +80,29 @@ def main():
             (root / f".lake/build/ir/{module}.ltar").rename(cache / "artifacts" / filename)
         arguments = ["stage-completed", "--project", str(root), "--build-log", str(log), "--build-receipt", str(receipt_path),
                      "--build-map", str(mapping), "--cache-dir", str(cache), "--output", str(flat), "--metadata", str(metadata), "--jobs", "2"]
+
+        def stage_with_arguments(params):
+            stock_settings = SimpleNamespace(for_toolchain=lambda _: selected)
+            with patch.object(sys, "argv", params), patch.object(stage.ci, "settings", stock_settings):
+                stage.main()
+
+        # Overlapping destinations must be rejected before either is created.
+        for base, reverse in [("nested-native", False), ("nested-metadata", True), ("same", False)]:
+            outer = directory / base
+            inner = outer if base == "same" else outer / "inner"
+            native, sidecar = (inner, outer) if reverse else (outer, inner)
+            invalid = arguments.copy()
+            invalid[invalid.index("--output") + 1] = str(native)
+            invalid[invalid.index("--metadata") + 1] = str(sidecar)
+            try:
+                stage_with_arguments(invalid)
+            except ValueError as error:
+                assert "must be separate directories" in str(error), error
+            else:
+                raise AssertionError("overlapping staging destinations were accepted")
+            assert not outer.exists(), f"invalid staging created {outer.name}"
         before = (root / ".lake/build/lib/lean/Main.olean").stat().st_mtime_ns
-        with patch.object(sys, "argv", arguments), patch.object(stage.ci.settings, "for_toolchain", return_value=selected):
-            stage.main()
+        stage_with_arguments(arguments)
         assert (root / ".lake/build/lib/lean/Main.olean").stat().st_mtime_ns == before
         contents, report = publisher.validate_staging(flat)
         assert report["mapping_entries"] == 2
