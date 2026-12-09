@@ -65,7 +65,7 @@ def main():
     if not mapping:
         raise ValueError("the successful build's stock -o map is empty")
     output, metadata = args.output.resolve(), args.metadata.resolve()
-    if output == metadata:
+    if output.is_relative_to(metadata) or metadata.is_relative_to(output):
         raise ValueError("native staging and module metadata must be separate directories")
     for directory in (output, metadata):
         directory.mkdir(parents=True, exist_ok=True)

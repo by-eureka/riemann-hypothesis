@@ -28,7 +28,7 @@ python3 "$HELPERS/stage-completed-build.py" \
   --output "$PRODUCER/native" --metadata "$PRODUCER/metadata"
 ```
 
-The first command performs the complete stock default-target check and packs LTARs; unchanged proofs reuse their existing traces and artifacts. It binds the final source/configuration identity, command, log and map in a receipt. The second command performs no proof compilation, verifies native content hashes and SHA256, and stages the compressed cache. Add `--cache-dir /path/to/completed/native/cache` if cache hits have no local IR-directory LTAR alias. Transfer `native/` and `metadata/` to the maintainer's publishing host; no Cloudflare credential is needed on the producer.
+The first command performs the complete stock default-target check and packs LTARs; unchanged proofs reuse their existing traces and artifacts. It binds the final source/configuration identity, command, log and map in a receipt. The second command performs no proof compilation, verifies native content hashes and SHA256, and stages the compressed cache. Place `--output` and `--metadata` in sibling directories as shown above. Add `--cache-dir /path/to/completed/native/cache` if cache hits have no local IR-directory LTAR alias. Transfer `native/` and `metadata/` to the maintainer's publishing host; no Cloudflare credential is needed on the producer.
 
 Tiny stock 4.36 fixtures verify unchanged input hashes, artifact bytes and mtimes across these infrastructure edits, for both legacy sources and the new module system. Stock LTAR staging/restoration also preserves server/private OLean and IR parts, followed by a successful no-build check. The producer's full default-target check remains the authority for the actual project.
 

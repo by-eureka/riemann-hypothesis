@@ -43,6 +43,10 @@ python3 scripts/cache-bootstrap/test_bootstrap.py
 
 Fixtures compare normalized outputs and input hashes with stock Lake builds, test compressed-cache restoration after deleting outputs, and check invalidation after source/options change. Actual samples `BuildAid.D1` and `Lemmata.CofiniteContinuousBounds.LeOfCofinite` produced byte-identical normalized oleans and C. Diagnostic-path differences are handled explicitly by attestation.
 
+The [cache tooling checks](../.github/workflows/cache-tests.yml) run the Python helper suites and
+record statement and branch coverage. A separate hosted job exercises normalization, bulk restore
+and CI recovery on small Lake projects.
+
 ## Public cache reads
 
 The public cache uses the direct R2 custom domain `https://rh-cache.taucetiproject.org`, backed by a dedicated `riemann-hypothesis-cache` bucket in the TauCeti Cloudflare account. Its service configuration is committed in `lakefile.toml`.
@@ -61,6 +65,8 @@ These caches include outputs from **untrusted pull requests and volunteer machin
 The full anonymous cold native download passed with all **175,187 archives / 4,938,217,979 bytes** in 4 minutes 47 seconds. Stock Lake spent approximately three minutes processing the index before transfers began. The default-concurrency control also ran without errors before the faster complete test superseded it.
 
 The bulk restore checks the pinned source/configuration and every completed archive's SHA256, then calls stock `leantar` once with 24 workers. Actual HTTPS-manifest download, archive checks and restoration passed in 91 seconds; the subsequent full stock no-build/rehash check passed in 44 seconds. Its small fixture is `python3 scripts/cache-bootstrap/test_restore.py`.
+
+Keep scratch Lean files outside `src` when restoring the pinned cache. Lake can read files in `src` regardless of Git ignore rules.
 
 For independent verification or fetching Mathlib alone, use `lake exe mathlib/cache get`, which bypasses this project's combined entry point.
 

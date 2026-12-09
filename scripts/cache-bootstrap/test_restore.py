@@ -90,6 +90,11 @@ def main():
             rejects(lambda: helper.manifest_rows(bad_data))
         archive.write_bytes(archive.read_bytes()[:-1])
         rejects(lambda: helper.restore_jobs(root, root / ".lake/cache", [row]))
+        scratch = root / "src/Scratch.lean"
+        (root / ".git/info/exclude").write_text("src/Scratch.lean\n")
+        scratch.write_text("-- local edits outside the pinned source tree\n")
+        rejects(lambda: helper.check_project(root))
+        scratch.unlink()
         (root / "src/Subject.lean").write_text("changed source\n")
         rejects(lambda: helper.check_project(root))
     print("PASS bulk restore: stock output bytes match; partial artifacts, changed source, traversal, and output symlinks reject")

@@ -7,13 +7,18 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      cache_tests_only:
+        description: Run the small Lake and Python cache test suites
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
   mirror:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' && !inputs.cache_tests_only
     name: Historic original-submission provenance comparison
     runs-on: ubuntu-latest
     steps:
@@ -41,6 +46,7 @@ jobs:
           tail -c +"$((n + 1))" "$T/lakefile-without-cache.toml"
 
   challenge:
+    if: github.event_name != 'workflow_dispatch' || !inputs.cache_tests_only
     name: Challenge compiles against Mathlib alone
     runs-on: ubuntu-latest
     env:
@@ -57,3 +63,7 @@ jobs:
         run: lake exe mathlib/cache get
       - name: Build only the Challenge module
         run: lake build Challenge
+
+  cache-tests:
+    if: github.event_name == 'workflow_dispatch' && inputs.cache_tests_only
+    uses: ./.github/workflows/cache-tests.yml

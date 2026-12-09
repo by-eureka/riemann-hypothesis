@@ -6,7 +6,11 @@ import re
 from types import SimpleNamespace
 
 CONFIG = json.loads(Path(__file__).with_name("cache-baselines.json").read_text())
-if CONFIG.get("schema") != 1 or CONFIG.get("active_toolchain") not in CONFIG.get("toolchains", {}):
+if (not isinstance(CONFIG, dict)
+        or type(CONFIG.get("schema")) is not int or CONFIG["schema"] != 1
+        or not isinstance(CONFIG.get("active_toolchain"), str)
+        or not isinstance(CONFIG.get("toolchains"), dict)
+        or CONFIG["active_toolchain"] not in CONFIG["toolchains"]):
     raise ValueError("invalid trusted cache baseline configuration")
 
 

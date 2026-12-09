@@ -1,0 +1,68 @@
+name: Cache tooling tests
+
+on:
+  pull_request:
+    paths: ['scripts/**', 'lean-toolchain', '.github/workflows/cache-tests.yml']
+  push:
+    paths: ['scripts/**', 'lean-toolchain', '.github/workflows/cache-tests.yml']
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  python-tests:
+    name: Cache and runner helper tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - name: Run the Python helper suites with branch coverage
+        run: |
+          export COVERAGE_FILE="$RUNNER_TEMP/cache-helper.coverage"
+          python3 -m venv "$RUNNER_TEMP/cache-test-env"
+          py="$RUNNER_TEMP/cache-test-env/bin/python"
+          "$py" -m pip install coverage==7.13.4 -r scripts/ci-publisher-requirements.txt
+          "$py" -m coverage run --branch --source=scripts -m unittest discover -s scripts/cache-bootstrap
+          "$py" -m coverage run --append --branch --source=scripts -m unittest discover -s scripts -p test_ci_runner.py
+          "$py" -m coverage report --include='*/cache-settings.py' --fail-under=100
+          "$py" -m coverage report --omit='*/test_*.py'
+          "$py" -m coverage json --omit='*/test_*.py' -o "$RUNNER_TEMP/cache-helper-coverage.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: cache-helper-coverage
+          path: ${{ runner.temp }}/cache-helper-coverage.json
+          if-no-files-found: error
+
+  native-fixtures:
+    name: Build and restore small Lake projects
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
+        with:
+          auto-config: "false"
+          build: "false"
+          use-mathlib-cache: "false"
+          use-github-cache: "false"
+      - name: Install the fixture sandbox
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Compare stock builds with cached and restored outputs
+        run: |
+          lake -d scripts/cache-bootstrap build trace-cache normalize-cache check-runtime hash-outputs attest-extras
+          python3 scripts/cache-bootstrap/test_bootstrap.py
+          python3 scripts/cache-bootstrap/test_restore.py
+          python3 scripts/cache-bootstrap/test_ci_build.py
+          python3 scripts/cache-bootstrap/test_completed_build.py
+          python3 scripts/cache-bootstrap/test_ci_cache_get.py
